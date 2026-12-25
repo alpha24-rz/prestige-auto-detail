@@ -70,16 +70,18 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "id_ID",
-    url: "./",
+    url: `${SITE_URL}/`,
     siteName: STUDIO.name,
     title: seoTitle,
     description: seoDescription,
     images: [
       {
-        url: STUDIO.heroImage,
-        width: 1600,
-        height: 1067,
-        alt: "Pratinjau editorial Prestige Auto Detailer Hang Lekir dan Alam Sutera",
+        url: `${SITE_URL}${STUDIO.ogPreviewImage}`,
+        secureUrl: `${SITE_URL}${STUDIO.ogPreviewImage}`,
+        width: 1200,
+        height: 630,
+        type: "image/jpeg",
+        alt: "Tampilan awal website Prestige Auto Detailer (P.A.D) Hang Lekir & Alam Sutera",
       },
     ],
   },
@@ -87,7 +89,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: seoTitle,
     description: seoDescription,
-    images: [STUDIO.heroImage],
+    images: [`${SITE_URL}${STUDIO.ogPreviewImage}`],
   },
   robots: {
     index: true,

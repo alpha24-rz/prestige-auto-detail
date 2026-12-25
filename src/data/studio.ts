@@ -55,6 +55,7 @@ export const STUDIO = {
   siteUrl: SITE_URL,
   logoSrc: `${BASE_PATH}/images/pad-logo.jpg`,
   emblemSrc: `${BASE_PATH}/images/pad-emblem.jpg`,
+  ogPreviewImage: `${BASE_PATH}/images/og-preview.jpg`,
   heroImage: `${BASE_PATH}/images/hero-gt3.jpg`,
   missionImage: `${BASE_PATH}/images/paint-correction.jpg`,
   footerHorizonImage: `${BASE_PATH}/images/ppf-isolation.jpg`,
