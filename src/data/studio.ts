@@ -39,7 +39,8 @@ export interface StudioBranch {
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const RAW_SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://prestige-auto-detailer.vercel.app"
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  "https://prestige-auto-detail-sooty.vercel.app"
 ).replace(/\/+$/, "");
 
 export const SITE_URL = `${RAW_SITE_URL}${BASE_PATH}`;
