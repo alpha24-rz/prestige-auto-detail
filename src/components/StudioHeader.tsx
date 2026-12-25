@@ -57,37 +57,50 @@ export function StudioHeader({ onFocusReservation }: StudioHeaderProps) {
             className="brand-link"
             aria-label="Prestige Auto Detailer, kembali ke atas"
           >
-            <img
-              src={STUDIO.logoSrc}
-              alt="Logo resmi Prestige Auto Detailer"
-              width={44}
-              height={44}
-              className="brand-emblem"
-            />
-            <span className="brand-stack">
-              <span className="brand-title">{STUDIO.name}</span>
-              <span className="brand-sub">Hang Lekir · Alam Sutera</span>
+            <span className="brand-emblem-wrap">
+              <img
+                src={STUDIO.emblemSrc}
+                alt="Emblem resmi Prestige Auto Detailer"
+                width={68}
+                height={32}
+                className="brand-emblem"
+              />
             </span>
+            <span className="brand-name">{STUDIO.name}</span>
           </a>
 
           <nav className="desktop-nav" aria-label="Navigasi utama">
+            <a href="#tentang" className="nav-link">
+              Tentang
+            </a>
             <a href="#layanan" className="nav-link">
               Layanan
-            </a>
-            <a href="#tentang" className="nav-link">
-              Tentang Kami
             </a>
             <a href="#studio" className="nav-link">
               Studio
             </a>
+          </nav>
+
+          <div className="desktop-cta-wrap">
             <a
               href="#reservasi"
-              className={`btn btn-header-cta ${scrolled ? "btn-dark" : "btn-light"}`}
+              className={`btn-kinetic${scrolled ? "" : " btn-kinetic-header-light"}`}
               onClick={() => onFocusReservation?.()}
             >
-              Reservasi
+              <span>Reservasi</span>
+              <span className="btn-kinetic-disc" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                  <path
+                    d="M4.5 11.5L11.5 4.5M11.5 4.5H5.75M11.5 4.5V10.25"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
             </a>
-          </nav>
+          </div>
 
           <button
             ref={openBtnRef}
@@ -109,7 +122,7 @@ export function StudioHeader({ onFocusReservation }: StudioHeaderProps) {
                 d="M3 5.5H17M3 10H17M3 14.5H17"
                 stroke="currentColor"
                 strokeWidth="1.75"
-                strokeLinecap="square"
+                strokeLinecap="round"
               />
             </svg>
             <span>Menu</span>
@@ -135,14 +148,16 @@ export function StudioHeader({ onFocusReservation }: StudioHeaderProps) {
         <div className="mobile-dialog-panel">
           <div className="mobile-dialog-head">
             <div className="brand-link">
-              <img
-                src={STUDIO.logoSrc}
-                alt=""
-                width={38}
-                height={38}
-                className="brand-emblem"
-              />
-              <span id="mobile-menu-title" className="brand-title">
+              <span className="brand-emblem-wrap">
+                <img
+                  src={STUDIO.emblemSrc}
+                  alt=""
+                  width={60}
+                  height={28}
+                  className="brand-emblem"
+                />
+              </span>
+              <span id="mobile-menu-title" className="brand-name">
                 {STUDIO.name}
               </span>
             </div>
@@ -160,25 +175,25 @@ export function StudioHeader({ onFocusReservation }: StudioHeaderProps) {
 
           <nav className="mobile-nav-list" aria-label="Navigasi mobile">
             <a
-              href="#layanan"
-              className="mobile-nav-link"
-              onClick={() => closeMenu(false)}
-            >
-              Layanan &amp; Proteksi
-            </a>
-            <a
               href="#tentang"
               className="mobile-nav-link"
               onClick={() => closeMenu(false)}
             >
-              Sejarah &amp; Standar
+              Tentang
+            </a>
+            <a
+              href="#layanan"
+              className="mobile-nav-link"
+              onClick={() => closeMenu(false)}
+            >
+              Layanan
             </a>
             <a
               href="#studio"
               className="mobile-nav-link"
               onClick={() => closeMenu(false)}
             >
-              Lokasi Studio
+              Studio
             </a>
             <a
               href="#reservasi"
@@ -188,28 +203,25 @@ export function StudioHeader({ onFocusReservation }: StudioHeaderProps) {
                 onFocusReservation?.();
               }}
             >
-              Formulir Reservasi
+              Reservasi
             </a>
           </nav>
 
           <div className="mobile-dialog-foot">
             <a
               href="#reservasi"
-              className="btn btn-amber btn-full"
+              className="btn btn-dark btn-full"
               onClick={() => {
                 closeMenu(false);
                 onFocusReservation?.();
               }}
             >
-              Reservasi Kunjungan
+              Reservasi Studio
             </a>
-            <p>
-              Hang Lekir (Jakarta Selatan) &amp; Alam Sutera (Tangerang). Operasional Senin hingga Sabtu, 09.00 - 18.00 WIB.
-            </p>
+            <p>Hang Lekir &amp; Alam Sutera · Senin - Sabtu, 09.00 - 18.00 WIB.</p>
           </div>
         </div>
       </dialog>
     </>
   );
 }
-

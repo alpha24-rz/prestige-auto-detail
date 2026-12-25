@@ -71,7 +71,8 @@ function buildAutoRepairJsonLd() {
       {
         "@type": "AutoRepair",
         name: alamSutera.name,
-        description: alamSutera.highlight,
+        description:
+          "Studio ekspansi P.A.D di Alam Sutera dengan ruang isolasi khusus pemasangan V-KOOL PPF.",
         telephone: "+62-857-9999-9723",
         hasMap: alamSutera.mapsUrl,
         address: {
@@ -96,7 +97,7 @@ function buildAutoRepairJsonLd() {
         itemOffered: {
           "@type": "Service",
           name: item.title,
-          description: item.summary,
+          description: item.tagline,
         },
       })),
     },
@@ -116,4 +117,3 @@ export default function HomePage() {
     </>
   );
 }
-

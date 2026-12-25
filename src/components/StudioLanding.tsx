@@ -7,17 +7,13 @@ import {
   RESERVATION_SLOTS,
   STUDIO,
   STUDIO_BRANCHES,
+  STUDIO_METRICS,
   type StudioBranch,
 } from "@/data/studio";
 import { HeritageSection } from "./HeritageSection";
 import { LuxuryHero } from "./LuxuryHero";
 import { StudioHeader } from "./StudioHeader";
 import { TreatmentAtelier } from "./TreatmentAtelier";
-
-interface StudioStatusState {
-  state: "checking" | "open" | "closed";
-  text: string;
-}
 
 interface ReservationErrors {
   branch?: string;
@@ -28,10 +24,13 @@ interface ReservationErrors {
   name?: string;
 }
 
-function getJakartaNow(): Date {
+function getJakartaDayName(): string {
   const now = new Date();
   const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
-  return new Date(utcMs + 7 * 3600000);
+  const wib = new Date(utcMs + 7 * 3600000);
+  const idx = wib.getDay();
+  const names = ["", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  return idx >= 1 && idx <= 6 ? names[idx] : "";
 }
 
 async function copyToClipboard(text: string): Promise<boolean> {
@@ -64,18 +63,12 @@ async function copyToClipboard(text: string): Promise<boolean> {
 }
 
 export function StudioLanding() {
-  const [status, setStatus] = useState<StudioStatusState>({
-    state: "checking",
-    text: "Operasional studio: Senin hingga Sabtu, 09.00 - 18.00 WIB. Minggu tutup.",
-  });
-
   const [branch, setBranch] = useState<string>(STUDIO_BRANCHES[0].name);
   const [service, setService] = useState<string>(RESERVATION_SERVICES[0]);
   const [vehicle, setVehicle] = useState<string>("");
   const [day, setDay] = useState<string>("");
   const [slot, setSlot] = useState<string>("");
   const [ownerName, setOwnerName] = useState<string>("");
-  const [notes, setNotes] = useState<string>("");
   const [errors, setErrors] = useState<ReservationErrors>({});
   const [formPhase, setFormPhase] = useState<"idle" | "loading" | "ready">("idle");
   const [composedMessage, setComposedMessage] = useState<string>("");
@@ -99,33 +92,10 @@ export function StudioLanding() {
   }
 
   useEffect(() => {
-    const wib = getJakartaNow();
-    const dayIdx = wib.getDay();
-    const nowMin = wib.getHours() * 60 + wib.getMinutes();
-    const isWeekdayOrSat = dayIdx >= 1 && dayIdx <= 6;
-    const isOpenNow = isWeekdayOrSat && nowMin >= 9 * 60 && nowMin < 18 * 60;
-
-    let text = "Studio sedang tutup. Operasional kembali besok pukul 09.00 WIB.";
-    if (isOpenNow) {
-      text = "Studio sedang beroperasi (09.00 - 18.00 WIB). Silakan jadwalkan inspeksi kendaraan.";
-    } else if (dayIdx === 0) {
-      text = "Studio tutup pada hari Minggu. Operasional kembali Senin pukul 09.00 WIB.";
-    } else if (isWeekdayOrSat && nowMin < 9 * 60) {
-      text = "Studio buka hari ini pukul 09.00 - 18.00 WIB.";
-    } else if (dayIdx === 6) {
-      text = "Jam operasional hari Sabtu telah berakhir. Buka kembali Senin pukul 09.00 WIB.";
+    const todayName = getJakartaDayName();
+    if (todayName) {
+      setDay((prev) => prev || todayName);
     }
-
-    setStatus({
-      state: isOpenNow ? "open" : "closed",
-      text,
-    });
-
-    if (dayIdx >= 1 && dayIdx <= 6) {
-      const names = ["", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-      setDay((prev) => prev || names[dayIdx]);
-    }
-
     return () => {
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
@@ -160,7 +130,7 @@ export function StudioLanding() {
     window.setTimeout(() => {
       vehicleRef.current?.focus({ preventScroll: true });
     }, 150);
-    announce(`Layanan ${chosenService} telah dipilih pada formulir reservasi.`);
+    announce(`Layanan ${chosenService} dipilih pada formulir reservasi.`);
   }
 
   function handlePickBranch(chosenBranch: StudioBranch) {
@@ -171,14 +141,14 @@ export function StudioLanding() {
     window.setTimeout(() => {
       vehicleRef.current?.focus({ preventScroll: true });
     }, 150);
-    announce(`Studio ${chosenBranch.name} telah dipilih pada formulir reservasi.`);
+    announce(`Studio ${chosenBranch.name} dipilih pada formulir reservasi.`);
   }
 
   async function handleCopyBranchAddress(chosenBranch: StudioBranch) {
     const ok = await copyToClipboard(chosenBranch.address);
     const msg = ok
       ? `Alamat ${chosenBranch.name} berhasil disalin.`
-      : "Salin otomatis tidak tersedia. Silakan salin alamat langsung dari kartu studio.";
+      : "Salin otomatis tidak tersedia.";
     setCopiedBranchId(ok ? chosenBranch.id : `err-${chosenBranch.id}`);
     announce(msg);
   }
@@ -187,15 +157,15 @@ export function StudioLanding() {
     event.preventDefault();
 
     const nextErrors: ReservationErrors = {};
-    if (!branch.trim()) nextErrors.branch = "Pilih lokasi studio tujuan.";
-    if (!service.trim()) nextErrors.service = "Pilih program perawatan.";
+    if (!branch.trim()) nextErrors.branch = "Pilih lokasi studio.";
+    if (!service.trim()) nextErrors.service = "Pilih layanan.";
     if (vehicle.trim().length < 2) {
-      nextErrors.vehicle = "Masukkan merek atau model kendaraan Anda.";
+      nextErrors.vehicle = "Masukkan merek dan model kendaraan.";
     }
-    if (!day.trim()) nextErrors.day = "Pilih hari kunjungan (Senin hingga Sabtu).";
+    if (!day.trim()) nextErrors.day = "Pilih hari kunjungan.";
     if (!slot.trim()) nextErrors.slot = "Pilih sesi kedatangan.";
     if (ownerName.trim().length < 2) {
-      nextErrors.name = "Masukkan nama lengkap Anda (minimal 2 karakter).";
+      nextErrors.name = "Masukkan nama lengkap (minimal 2 karakter).";
     }
 
     setErrors(nextErrors);
@@ -212,16 +182,13 @@ export function StudioLanding() {
 
     const lines = [
       `Yth. Tim ${STUDIO.name},`,
-      `Saya ${ownerName.trim()} bermaksud menjadwalkan reservasi inspeksi dan perawatan kendaraan dengan rincian berikut:`,
-      `- Studio pilihan: ${branch}`,
+      `Saya ${ownerName.trim()} bermaksud menjadwalkan reservasi dengan rincian berikut:`,
+      `- Studio: ${branch}`,
       `- Layanan: ${service}`,
       `- Kendaraan: ${vehicle.trim()}`,
-      `- Rencana kunjungan: ${day}, ${slot}`,
+      `- Jadwal: ${day}, ${slot}`,
+      "Mohon konfirmasi ketersediaan jadwal dan estimasinya. Terima kasih.",
     ];
-    if (notes.trim()) {
-      lines.push(`- Catatan: ${notes.trim()}`);
-    }
-    lines.push("Mohon konfirmasi ketersediaan jadwal serta estimasi pengerjaan. Terima kasih.");
 
     setComposedMessage(lines.join("\n"));
     setCopyReservationFeedback("");
@@ -229,7 +196,7 @@ export function StudioLanding() {
 
     timerRef.current = window.setTimeout(() => {
       setFormPhase("ready");
-      announce("Permintaan reservasi siap dikirim ke resepsionis studio.");
+      announce("Permintaan reservasi siap dikirim via WhatsApp.");
       window.setTimeout(() => waLinkRef.current?.focus(), 20);
     }, 180);
   }
@@ -238,8 +205,8 @@ export function StudioLanding() {
     const ok = await copyToClipboard(composedMessage);
     setCopyReservationFeedback(
       ok
-        ? "Teks reservasi berhasil disalin. Silakan tempelkan pada aplikasi WhatsApp."
-        : "Peramban tidak mendukung salin otomatis. Silakan pilih dan salin teks di atas secara manual."
+        ? "Pesan berhasil disalin. Silakan tempelkan di WhatsApp."
+        : "Salin otomatis tidak tersedia. Silakan salin manual."
     );
   }
 
@@ -261,42 +228,50 @@ export function StudioLanding() {
       </div>
 
       <main id="main-content" tabIndex={-1}>
-        <LuxuryHero
-          statusState={status.state}
-          statusText={status.text}
-          onFocusReservation={focusReservationField}
-        />
+        <LuxuryHero onFocusReservation={focusReservationField} />
+
+        <section
+          className="stats-section"
+          aria-label="Ringkasan Prestige Auto Detailer"
+        >
+          <div className="container">
+            <div className="stats-grid">
+              {STUDIO_METRICS.map((metric) => (
+                <div key={metric.label}>
+                  <p className="stat-value">{metric.value}</p>
+                  <p className="stat-label">{metric.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <HeritageSection />
 
         <TreatmentAtelier
           onPickTreatment={handlePickTreatment}
           onAnnounce={announce}
         />
 
-        <HeritageSection />
-
         <section
           id="studio"
-          className="studios-section on-light"
+          className="studios-section"
           aria-labelledby="studios-heading"
         >
-          <div className="container">
-            <div className="studios-head">
-              <div className="motif-line" aria-hidden="true">
-                <span className="motif-bar" />
-                <span className="motif-label">DUA LOKASI STUDIO RESMI</span>
-              </div>
-              <h2 id="studios-heading" className="section-heading">
-                Kunjungi studio <em>Hang Lekir</em> &amp; Alam Sutera.
-              </h2>
-              <p className="section-desc">
-                Pilih lokasi studio terdekat untuk inspeksi kondisi permukaan cat, konsultasi cakupan pemasangan PPF, atau penjadwalan detailing kendaraan Anda.
-              </p>
+          <div className="ghost-watermark" aria-hidden="true">
+            STUDIOS
+          </div>
+
+          <div className="container studios-inner">
+            <div className="section-center-head">
+              <h2 id="studios-heading">Dua Studio Resmi</h2>
+              <p>Hang Lekir, Jakarta Selatan &amp; Alam Sutera, Tangerang.</p>
             </div>
 
             <div className="studios-grid">
               {STUDIO_BRANCHES.map((item) => (
-                <article key={item.id} className="studio-card">
-                  <div className="studio-card-media">
+                <article key={item.id} className="homie-card">
+                  <div className="homie-card-media">
                     <img
                       src={item.imageSrc}
                       alt={item.imageAlt}
@@ -305,46 +280,36 @@ export function StudioLanding() {
                       loading="lazy"
                       style={{ objectPosition: item.imagePosition }}
                     />
-                    <span className="studio-badge">{item.badge}</span>
+                    <div className="homie-card-scrim" aria-hidden="true" />
+                    <div className="homie-card-overlay">
+                      <span className="homie-card-cat">{item.badge}</span>
+                      <h3>{item.name}</h3>
+                    </div>
                   </div>
 
-                  <div className="studio-card-body">
-                    <p className="studio-city">{item.city}</p>
-                    <h3>{item.name}</h3>
-                    <p className="studio-highlight">{item.highlight}</p>
+                  <div className="homie-card-body">
+                    <p className="studio-meta-line">{item.address}</p>
+                    <p className="studio-meta-line">{item.hours}</p>
 
-                    <dl className="studio-specs">
-                      <div>
-                        <dt>Alamat Lengkap</dt>
-                        <dd>{item.address}</dd>
-                      </div>
-                      <div>
-                        <dt>Jam Operasional</dt>
-                        <dd>
-                          {item.hours}. {item.hoursNote}
-                        </dd>
-                      </div>
-                    </dl>
-
-                    <div className="studio-card-actions">
+                    <div className="studio-actions">
                       <button
                         type="button"
                         className="btn btn-dark"
                         onClick={() => handlePickBranch(item)}
                       >
-                        Pilih Studio Ini
+                        Pilih Studio
                       </button>
                       <a
                         href={item.mapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn btn-outline-dark"
+                        className="btn btn-outline"
                       >
-                        Buka Google Maps
+                        Google Maps
                       </a>
                       <button
                         type="button"
-                        className="btn btn-ghost-dark"
+                        className="btn btn-ghost"
                         onClick={() => handleCopyBranchAddress(item)}
                       >
                         Salin Alamat
@@ -353,9 +318,9 @@ export function StudioLanding() {
 
                     <p className="inline-feedback" aria-live="polite">
                       {copiedBranchId === item.id
-                        ? `Alamat ${item.name} berhasil disalin.`
+                        ? `Alamat ${item.name} tersalin.`
                         : copiedBranchId === `err-${item.id}`
-                          ? "Salin otomatis tidak tersedia. Silakan salin teks alamat di atas."
+                          ? "Salin otomatis tidak tersedia."
                           : ""}
                     </p>
                   </div>
@@ -368,79 +333,22 @@ export function StudioLanding() {
         <section
           ref={reservationRef}
           id="reservasi"
-          className="reservation-section on-dark"
+          className="reservation-section"
           aria-labelledby="reservation-heading"
         >
-          <div className="container reservation-grid">
-            <div>
-              <div className="motif-line" aria-hidden="true">
-                <span className="motif-bar motif-bar-dark" />
-                <span className="motif-label motif-label-dark">
-                  RESERVASI &amp; KONFIRMASI JADWAL
-                </span>
-              </div>
+          <div className="ghost-watermark" aria-hidden="true">
+            RESERVASI
+          </div>
 
-              <h2 id="reservation-heading" className="section-heading">
-                Jadwalkan inspeksi <em>kendaraan</em> Anda.
-              </h2>
-
-              <p className="heritage-desc">
-                Lengkapi formulir di samping untuk menyusun permintaan jadwal terstruktur langsung ke resepsionis Prestige Auto Detailer. Tim kami akan mengonfirmasi ketersediaan bay serta estimasi pengerjaan.
+          <div className="container reservation-inner">
+            <div className="section-center-head">
+              <h2 id="reservation-heading">Jadwalkan kunjungan Anda</h2>
+              <p>
+                Terhubung langsung ke resepsionis resmi {STUDIO.whatsappDisplay}.
               </p>
-
-              <dl className="concierge-list">
-                <div>
-                  <dt>Reservasi WhatsApp Resmi</dt>
-                  <dd>
-                    <a
-                      href={STUDIO.whatsappBaseUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {STUDIO.whatsappDisplay}
-                    </a>
-                    <span className="concierge-sub">
-                      Terhubung untuk cabang Hang Lekir dan Alam Sutera
-                    </span>
-                  </dd>
-                </div>
-                <div>
-                  <dt>Telepon Studio</dt>
-                  <dd>
-                    <a href={STUDIO.landlineHref}>{STUDIO.landlineDisplay}</a>
-                  </dd>
-                </div>
-                <div>
-                  <dt>Kanal Resmi Lainnya</dt>
-                  <dd>
-                    <a
-                      href={STUDIO.linktreeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      linktr.ee/PrestigeAutoDetailer
-                    </a>
-                    <span className="concierge-sub">
-                      Tautan Google Maps cabang &amp; YouTube dokumentasi
-                    </span>
-                  </dd>
-                </div>
-              </dl>
             </div>
 
-            <aside
-              className="reservation-card"
-              aria-labelledby="reservation-card-heading"
-            >
-              <div className="reservation-card-head">
-                <h3 id="reservation-card-heading">
-                  Formulir reservasi kunjungan studio
-                </h3>
-                <p>
-                  Pilih studio, program perawatan, dan jenis kendaraan untuk mempercepat proses penjadwalan bersama tim resepsionis.
-                </p>
-              </div>
-
+            <div className="reservation-card">
               {formPhase === "idle" && (
                 <form
                   id="reservation-form"
@@ -454,13 +362,13 @@ export function StudioLanding() {
                       className="form-alert-error"
                       role="alert"
                     >
-                      Mohon lengkapi {errorCount} kolom wajib berikut sebelum melanjutkan reservasi.
+                      Mohon lengkapi {errorCount} kolom wajib berikut.
                     </div>
                   )}
 
                   <div className="field-row-2">
                     <div className="field-group">
-                      <label htmlFor="res-branch">Pilih studio</label>
+                      <label htmlFor="res-branch">Studio</label>
                       <select
                         ref={branchRef}
                         id="res-branch"
@@ -476,7 +384,7 @@ export function StudioLanding() {
                       >
                         {STUDIO_BRANCHES.map((item) => (
                           <option key={item.id} value={item.name}>
-                            {item.name} ({item.city})
+                            {item.name}
                           </option>
                         ))}
                       </select>
@@ -488,7 +396,7 @@ export function StudioLanding() {
                     </div>
 
                     <div className="field-group">
-                      <label htmlFor="res-service">Program perawatan</label>
+                      <label htmlFor="res-service">Layanan</label>
                       <select
                         ref={serviceRef}
                         id="res-service"
@@ -516,33 +424,60 @@ export function StudioLanding() {
                     </div>
                   </div>
 
-                  <div className="field-group">
-                    <label htmlFor="res-vehicle">Merek &amp; model kendaraan</label>
-                    <input
-                      ref={vehicleRef}
-                      type="text"
-                      id="res-vehicle"
-                      name="vehicle"
-                      placeholder="Contoh: Porsche 911, Mercedes-Benz E-Class, atau SUV"
-                      value={vehicle}
-                      onChange={(e) => {
-                        setVehicle(e.target.value);
-                        setErrors((prev) => ({ ...prev, vehicle: undefined }));
-                      }}
-                      aria-invalid={errors.vehicle ? "true" : undefined}
-                      aria-describedby="res-vehicle-error"
-                      required
-                    />
-                    {errors.vehicle && (
-                      <p id="res-vehicle-error" className="field-error" role="alert">
-                        {errors.vehicle}
-                      </p>
-                    )}
+                  <div className="field-row-2">
+                    <div className="field-group">
+                      <label htmlFor="res-vehicle">Merek &amp; model mobil</label>
+                      <input
+                        ref={vehicleRef}
+                        type="text"
+                        id="res-vehicle"
+                        name="vehicle"
+                        placeholder="Contoh: Porsche 911 / BMW M4"
+                        value={vehicle}
+                        onChange={(e) => {
+                          setVehicle(e.target.value);
+                          setErrors((prev) => ({ ...prev, vehicle: undefined }));
+                        }}
+                        aria-invalid={errors.vehicle ? "true" : undefined}
+                        aria-describedby="res-vehicle-error"
+                        required
+                      />
+                      {errors.vehicle && (
+                        <p id="res-vehicle-error" className="field-error" role="alert">
+                          {errors.vehicle}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="field-group">
+                      <label htmlFor="res-name">Nama lengkap</label>
+                      <input
+                        ref={nameRef}
+                        type="text"
+                        id="res-name"
+                        name="name"
+                        autoComplete="name"
+                        placeholder="Nama Anda"
+                        value={ownerName}
+                        onChange={(e) => {
+                          setOwnerName(e.target.value);
+                          setErrors((prev) => ({ ...prev, name: undefined }));
+                        }}
+                        aria-invalid={errors.name ? "true" : undefined}
+                        aria-describedby="res-name-error"
+                        required
+                      />
+                      {errors.name && (
+                        <p id="res-name-error" className="field-error" role="alert">
+                          {errors.name}
+                        </p>
+                      )}
+                    </div>
                   </div>
 
                   <div className="field-row-2">
                     <div className="field-group">
-                      <label htmlFor="res-day">Hari kunjungan</label>
+                      <label htmlFor="res-day">Hari</label>
                       <select
                         ref={dayRef}
                         id="res-day"
@@ -571,7 +506,7 @@ export function StudioLanding() {
                     </div>
 
                     <div className="field-group">
-                      <label htmlFor="res-slot">Sesi kedatangan (WIB)</label>
+                      <label htmlFor="res-slot">Sesi (WIB)</label>
                       <select
                         ref={slotRef}
                         id="res-slot"
@@ -600,43 +535,6 @@ export function StudioLanding() {
                     </div>
                   </div>
 
-                  <div className="field-group">
-                    <label htmlFor="res-name">Nama lengkap pemilik</label>
-                    <input
-                      ref={nameRef}
-                      type="text"
-                      id="res-name"
-                      name="name"
-                      autoComplete="name"
-                      placeholder="Nama lengkap Anda"
-                      value={ownerName}
-                      onChange={(e) => {
-                        setOwnerName(e.target.value);
-                        setErrors((prev) => ({ ...prev, name: undefined }));
-                      }}
-                      aria-invalid={errors.name ? "true" : undefined}
-                      aria-describedby="res-name-error"
-                      required
-                    />
-                    {errors.name && (
-                      <p id="res-name-error" className="field-error" role="alert">
-                        {errors.name}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="field-group">
-                    <label htmlFor="res-notes">Catatan kondisi cat atau permintaan (opsional)</label>
-                    <textarea
-                      id="res-notes"
-                      name="notes"
-                      rows={2}
-                      placeholder="Misalnya: unit baru keluar dealer, full body PPF, atau koreksi swirl mark"
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                    />
-                  </div>
-
                   <button
                     type="submit"
                     className="btn btn-dark btn-full"
@@ -654,23 +552,12 @@ export function StudioLanding() {
                   aria-live="polite"
                   aria-busy="true"
                 >
-                  <p className="state-title">
-                    Menyusun permintaan reservasi Anda...
-                  </p>
-                  <p className="state-desc">
-                    Tautan pengiriman ke resepsionis {STUDIO.name} ({STUDIO.whatsappDisplay}) sedang disiapkan.
-                  </p>
+                  <p>Menyusun pesan reservasi ke {STUDIO.whatsappDisplay}...</p>
                 </div>
               )}
 
               {formPhase === "ready" && (
-                <div
-                  id="reservation-result"
-                  aria-live="polite"
-                >
-                  <p className="state-desc">
-                    Permintaan reservasi siap dikirim ke resepsionis studio ({STUDIO.whatsappDisplay}):
-                  </p>
+                <div id="reservation-result" aria-live="polite">
                   <pre id="reservation-preview-text" className="message-preview">
                     {composedMessage}
                   </pre>
@@ -687,7 +574,7 @@ export function StudioLanding() {
                   <div className="result-secondary-row">
                     <button
                       type="button"
-                      className="btn btn-outline-dark"
+                      className="btn btn-outline"
                       id="copy-reservation-btn"
                       onClick={handleCopyReservation}
                     >
@@ -695,7 +582,7 @@ export function StudioLanding() {
                     </button>
                     <button
                       type="button"
-                      className="btn btn-ghost-dark"
+                      className="btn btn-ghost"
                       id="edit-reservation-btn"
                       onClick={() => {
                         setFormPhase("idle");
@@ -714,60 +601,86 @@ export function StudioLanding() {
                   </p>
                 </div>
               )}
-            </aside>
+            </div>
+
+            <p className="direct-contact-line">
+              Telepon studio:{" "}
+              <a href={STUDIO.landlineHref}>{STUDIO.landlineDisplay}</a> ·
+              WhatsApp:{" "}
+              <a
+                href={STUDIO.whatsappBaseUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {STUDIO.whatsappDisplay}
+              </a>
+            </p>
           </div>
         </section>
       </main>
 
+      <div className="footer-horizon" aria-hidden="true">
+        <img
+          src={STUDIO.footerHorizonImage}
+          alt=""
+          width={1600}
+          height={675}
+          loading="lazy"
+          className="footer-horizon-img"
+        />
+        <div className="footer-horizon-scrim" />
+        <div className="footer-horizon-word">{STUDIO.watermark}</div>
+      </div>
+
       <footer className="site-footer">
-        <div className="container footer-grid">
-          <div>
-            <div className="footer-brand-row">
-              <img
-                src={STUDIO.logoSrc}
-                alt="Logo resmi Prestige Auto Detailer"
-                width={44}
-                height={44}
-                loading="lazy"
-                className="brand-emblem"
-              />
-              <div>
-                <p className="brand-title">{STUDIO.name}</p>
-                <p className="footer-meta">
-                  Hang Lekir (Jakarta Selatan) &amp; Alam Sutera (Tangerang).
-                </p>
-              </div>
+        <div className="container">
+          <div className="footer-row">
+            <div className="footer-brand">
+              <span className="brand-emblem-wrap">
+                <img
+                  src={STUDIO.emblemSrc}
+                  alt="Emblem resmi Prestige Auto Detailer"
+                  width={60}
+                  height={28}
+                  loading="lazy"
+                  className="brand-emblem"
+                />
+              </span>
+              <span className="brand-name">{STUDIO.name}</span>
             </div>
-            <p className="footer-disclaimer">
-              Pratinjau halaman web ini disusun khusus untuk {STUDIO.name} menggunakan identitas, lokasi cabang, dan informasi layanan resmi. Foto kendaraan merupakan visual editorial pratinjau yang siap diganti dengan dokumentasi resmi studio saat finalisasi.
-            </p>
+
+            <nav className="footer-nav" aria-label="Navigasi footer">
+              <a href="#tentang">Tentang</a>
+              <a href="#layanan">Layanan</a>
+              <a href="#studio">Studio</a>
+              <a href="#reservasi" onClick={focusReservationField}>
+                Reservasi
+              </a>
+              <a
+                href={STUDIO.youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                YouTube
+              </a>
+              <a
+                href={STUDIO.linktreeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Kanal Resmi
+              </a>
+            </nav>
           </div>
 
-          <nav className="footer-nav" aria-label="Navigasi footer">
-            <a href="#layanan">Layanan</a>
-            <a href="#tentang">Tentang Kami</a>
-            <a href="#studio">Studio</a>
-            <a href="#reservasi" onClick={focusReservationField}>
-              Reservasi
-            </a>
-            <a
-              href={STUDIO.youtubeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              YouTube Resmi
-            </a>
-            <a
-              href={STUDIO.linktreeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Kanal Resmi
-            </a>
-          </nav>
+          <div className="footer-bottom">
+            <span>Hang Lekir (Jakarta Selatan) &amp; Alam Sutera (Tangerang)</span>
+            <span>
+              Pratinjau konsep web P.A.D · Foto kendaraan berupa visual editorial sementara.
+            </span>
+          </div>
         </div>
       </footer>
     </>
   );
 }
-

@@ -1,82 +1,60 @@
-import { HERITAGE_PILLARS, STUDIO } from "@/data/studio";
+import { STUDIO, STUDIO_PILLARS } from "@/data/studio";
 
 export function HeritageSection() {
   return (
     <section
       id="tentang"
-      className="heritage-section on-dark"
-      aria-labelledby="heritage-heading"
+      className="mission-section"
+      aria-labelledby="mission-heading"
     >
-      <div className="container">
-        <div className="heritage-grid">
-          <div>
-            <div className="motif-line" aria-hidden="true">
-              <span className="motif-bar motif-bar-dark" />
-              <span className="motif-label motif-label-dark">
-                REKAM JEJAK SEJAK {STUDIO.foundedYear}
-              </span>
-            </div>
+      <div className="ghost-watermark" aria-hidden="true">
+        {STUDIO.watermark}
+      </div>
 
-            <h2 id="heritage-heading" className="section-heading">
-              Dibangun dari ketelitian, tumbuh lewat <em>kepercayaan</em> pemilik.
-            </h2>
+      <div className="container mission-inner">
+        <div className="mission-banner">
+          <img
+            src={STUDIO.missionImage}
+            alt="Visual editorial supercar di dalam studio bersih Prestige Auto Detailer"
+            width={1600}
+            height={1067}
+            loading="lazy"
+            className="mission-bg-img"
+          />
+          <div className="mission-scrim" aria-hidden="true" />
 
-            <p className="heritage-desc">
-              Didirikan pada tahun {STUDIO.foundedYear} oleh {STUDIO.founderName} di kawasan Hang Lekir, Jakarta Selatan, Prestige Auto Detailer berawal dari ketekunan di dunia otomotif dan modifikasi hingga berkembang menjadi studio rujukan bagi pemilik mobil premium, sportscar, dan supercar.
+          <div className="mission-copy">
+            <p className="mission-kicker">SEJAK {STUDIO.foundedYear}</p>
+            <h2 id="mission-heading">Presisi dari Hang Lekir ke Alam Sutera</h2>
+            <p>
+              Dirintis oleh {STUDIO.founderName} sejak {STUDIO.foundedYear}, Prestige Auto Detailer dipercaya merawat mobil mewah, sportscar, hingga supercar.
             </p>
-
-            <ol className="heritage-pillars">
-              {HERITAGE_PILLARS.map((pillar) => (
-                <li key={pillar.index} className="heritage-pillar-item">
-                  <span className="pillar-num" aria-hidden="true">
-                    {pillar.index}
-                  </span>
-                  <div>
-                    <h3>{pillar.title}</h3>
-                    <p>{pillar.description}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-
-            <div className="heritage-actions">
-              <a href="#studio" className="btn btn-light">
-                Lihat Kedua Studio
-              </a>
-              <a
-                href={STUDIO.youtubeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-action-link text-action-link-dark"
-              >
-                Tonton Dokumentasi di YouTube Resmi
-              </a>
-            </div>
-          </div>
-
-          <div className="heritage-visual-frame">
-            <div className="heritage-img-box">
-              <img
-                src={STUDIO.heritageImage}
-                alt="Ilustrasi editorial mobil sport klasik hitam berkilau dengan pencahayaan hangat"
-                width={1400}
-                height={2489}
-                loading="lazy"
-              />
-            </div>
-
-            <div className="heritage-quote-plate">
-              <p>
-                &ldquo;One Stop Detailing &amp; Protection untuk menjaga nilai estetika dan kondisi cat kendaraan jangka panjang.&rdquo;
-              </p>
-              <span className="heritage-quote-meta">
-                Prestige Auto Detailer · Hang Lekir &amp; Alam Sutera · Diulas GridOto &amp; OtoDriver
-              </span>
-            </div>
+            <p>
+              Dilengkapi ruang isolasi khusus V-KOOL PPF dan telah diulas media otomotif nasional GridOto serta OtoDriver.
+            </p>
+            <a
+              href={STUDIO.youtubeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mission-link"
+            >
+              Lihat Dokumentasi YouTube Resmi
+            </a>
           </div>
         </div>
+
+        <ol className="pillars-row">
+          {STUDIO_PILLARS.map((pillar) => (
+            <li key={pillar.index} className="pillar-card">
+              <span className="pillar-index" aria-hidden="true">
+                {pillar.index}
+              </span>
+              <h3>{pillar.title}</h3>
+              <p>{pillar.description}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
 }
-
