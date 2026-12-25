@@ -70,7 +70,7 @@ export function LuxuryHero({ onFocusReservation }: LuxuryHeroProps) {
       </div>
 
       <div className="homie-hero-inner">
-        <h1>Perawatan cat berstandar kolektor.</h1>
+        <h1>The Art of Automotive Preservation.</h1>
         <p className="homie-hero-sub">
           {STUDIO.tagline} · Hang Lekir &amp; Alam Sutera
         </p>

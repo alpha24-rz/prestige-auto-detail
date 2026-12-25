@@ -48,7 +48,7 @@ export const STUDIO = {
   name: "Prestige Auto Detailer",
   shortCode: "P.A.D",
   watermark: "PRESTIGE",
-  tagline: "Coating, Detailing, V-KOOL PPF & Paint Correction",
+  tagline: "V-KOOL PPF, Nano-Ceramic Coating & Detailing",
   foundedYear: 2010,
   founderName: "Dwi Jayanto",
   siteUrl: SITE_URL,
